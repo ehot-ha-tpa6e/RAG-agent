@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Данные и артефакты
+data/raw/*.csv
+data/processed/*.pkl
+data/processed/*.npy
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Модели и кеши
+.cache/
+*.gguf
+*.bin
+
+# Среда
+.env
+.vscode/
+.idea/
+
+# ОС
+Thumbs.db
+.DS_Store

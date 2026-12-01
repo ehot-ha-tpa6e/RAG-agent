@@ -1,0 +1,11 @@
+numpy
+pandas
+datasets
+sentence-transformers
+scikit-learn
+tqdm
+streamlit
+langgraph
+langchain-core
+python-dotenv
+pytest
