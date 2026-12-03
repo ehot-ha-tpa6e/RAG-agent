@@ -5,6 +5,12 @@
     python chat.py --compare             # один вопрос: с RAG и без
     python chat.py --no-llm --demo       # только retrieval, без LLM
     python chat.py                       # интерактивный режим
+
+Опции:
+    --dtype {fp32,bf16}   точность модели (bf16 экономит RAM)
+    --max-tokens N        макс. токенов в ответе (по умолчанию 500)
+    --top-k N             сколько чанков подавать в контекст (по умолчанию 3)
+    --small               Qwen2-0.5B вместо 1.5B
 """
 import argparse
 import sys
@@ -50,6 +56,8 @@ def main() -> None:
     parser.add_argument("--small", action="store_true", help="Qwen2-0.5B вместо 1.5B")
     parser.add_argument("--dtype", choices=["fp32", "bf16"], default="fp32")
     parser.add_argument("--top-k", type=int, default=3)
+    parser.add_argument("--max-tokens", type=int, default=500,
+                        help="макс. токенов в ответе")
     args = parser.parse_args()
 
     dtype = torch.bfloat16 if args.dtype == "bf16" else torch.float32
@@ -63,7 +71,12 @@ def main() -> None:
 
     if args.demo:
         for q in DEMO_QUERIES:
-            r = assistant.generate(q, top_k=args.top_k, use_rag=True)
+            r = assistant.generate(
+                q,
+                top_k=args.top_k,
+                use_rag=True,
+                max_new_tokens=args.max_tokens,
+            )
             print_result(r)
         return
 
@@ -72,9 +85,18 @@ def main() -> None:
         if not q:
             return
         print("\n### С RAG ###")
-        print_result(assistant.generate(q, top_k=args.top_k, use_rag=True))
+        print_result(assistant.generate(
+            q,
+            top_k=args.top_k,
+            use_rag=True,
+            max_new_tokens=args.max_tokens,
+        ))
         print("\n### Без RAG ###")
-        print_result(assistant.generate(q, use_rag=False), show_sources=False)
+        print_result(assistant.generate(
+            q,
+            use_rag=False,
+            max_new_tokens=args.max_tokens,
+        ), show_sources=False)
         return
 
     print("Интерактивный режим. Пустая строка или Ctrl+C — выход.\n")
@@ -85,7 +107,12 @@ def main() -> None:
             break
         if not q:
             break
-        print_result(assistant.generate(q, top_k=args.top_k, use_rag=True))
+        print_result(assistant.generate(
+            q,
+            top_k=args.top_k,
+            use_rag=True,
+            max_new_tokens=args.max_tokens,
+        ))
 
 
 if __name__ == "__main__":
