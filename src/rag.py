@@ -28,6 +28,24 @@ SYSTEM_PROMPT = """Ты — кулинарный ассистент. Твоя з
 4. Если пользователь спрашивает рецепт — кратко опиши его: основные ингредиенты и шаги.
 5. Отвечай по-русски, дружелюбно и по делу."""
 
+def _dedupe_lines(text: str) -> str:
+    """Убирает повторяющиеся подряд строки в ответе."""
+    lines = text.split("\n")
+    result = []
+    seen_recent = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            result.append(line)
+            continue
+        # Если такая же строка уже была в последних 5 — пропускаем
+        if stripped in seen_recent[-5:]:
+            continue
+        result.append(line)
+        seen_recent.append(stripped)
+        if len(seen_recent) > 10:
+            seen_recent.pop(0)
+    return "\n".join(result)
 
 class RAGAssistant:
     def __init__(
@@ -156,6 +174,7 @@ class RAGAssistant:
 
         new_tokens = output_ids[0][inputs["input_ids"].shape[1]:]
         answer = self.tokenizer.decode(new_tokens, skip_special_tokens=True)
+        answer = _dedupe_lines(answer)
 
         return {
             "query": query,
