@@ -120,7 +120,7 @@ class RAGAssistant:
         query: str,
         top_k: int = 3,
         use_rag: bool = True,
-        max_new_tokens: int = 300,
+        max_new_tokens: int = 500,
         temperature: float = 0.3,
         top_p: float = 0.9,
     ) -> dict:
@@ -149,9 +149,7 @@ class RAGAssistant:
             output_ids = self.llm.generate(
                 **inputs,
                 max_new_tokens=max_new_tokens,
-                do_sample=True,
-                temperature=temperature,
-                top_p=top_p,
+                do_sample=False,
                 pad_token_id=self.tokenizer.eos_token_id,
             )
         t_generate = time.perf_counter() - t0
