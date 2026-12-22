@@ -182,14 +182,33 @@ def classify_node(state: AgentState) -> AgentState:
 
 
 def rag_node(state: AgentState) -> AgentState:
-    # Для mixed — убираем из запроса фразы про пересчёт, чтобы не путать retrieval
     query = state["query"]
     if state["route"] == "mixed":
-        query = re.sub(r"и\s+пересчита\w+.*$", "", query, flags=re.IGNORECASE).strip()
+        query = re.sub(
+            r"\s*(?:и\s+)?(?:пересчита\w*|посчита\w*)\s+(?:на\s+)?\d+.*$",
+            "",
+            query,
+            flags=re.IGNORECASE,
+        ).strip()
         if not query:
             query = state["query"]
     print(f"  [rag] ищем: {query!r}")
-    result = rag_search(query, top_k=2, max_new_tokens=500)
+    
+    # Для агента: возвращаем top-1 чанк как есть (без LLM-генерации)
+    assistant = _get_assistant()
+    retrieved = assistant.retrieve(query, top_k=2)
+    if retrieved:
+        top = retrieved[0]
+        answer = f"**{top['recipe_name']}**\n\n{top['text']}"
+        sources = [
+            {"name": r["recipe_name"], "score": round(r["score"], 3)}
+            for r in retrieved
+        ]
+    else:
+        answer = "В базе нет подходящего рецепта."
+        sources = []
+    
+    result = {"answer": answer, "sources": sources}
     used = state.get("tools_used", []) + ["rag_search"]
     return {**state, "rag_result": result, "tools_used": used}
 
