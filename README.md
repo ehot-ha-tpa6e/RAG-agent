@@ -1,3 +1,5 @@
+## 📄 `RAG-agent/README.md`
+
 ```markdown
 # Кулинарный RAG-ассистент
 
